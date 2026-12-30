@@ -2,7 +2,7 @@
 
 Comelit 6741W (Mini Wi-Fi Innenstelle, Simplebus 2) in IP-Symcon einbinden: Klingelsignal und Türöffner, lokal und ohne Cloud.
 
-> **Stand 30.12.2026:** Der Container läuft an einem 6741W (Firmware 2.1.0, Synology DSM 7). Getestet: Klingelsignal, Türöffner, Videostart beim Klingeln. Das Symcon-Skript ist neu und bisher nur trocken getestet.
+> **Stand 30.12.2026:** Der Container läuft an einem 6741W (Firmware 2.1.0, Synology DSM 7). Getestet: Klingelsignal, Türöffner, Videostart beim Klingeln. Das Symcon-Modul ist neu und bisher nur trocken getestet.
 
 ## Wie es funktioniert
 
@@ -73,22 +73,31 @@ Der Bau bricht mit Fehler ab, wenn die Anpassung für `127.0.0.1` nicht mehr auf
 
 ## IP-Symcon
 
-Das Skript `symcon/Comelit_Tuerstation.php` fragt die Bridge alle 2 Sekunden ab und führt vier Variablen in der Kategorie „Stiegenhaus“:
+Das Modul **Comelit Türstation** fragt die Bridge regelmäßig ab und führt vier Variablen:
 
 | Variable | Bedeutung |
 |---|---|
-| Haustür Klingel | geht bei jedem Läuten auf ein und nach 10 Sekunden wieder auf aus |
-| Haustür letztes Klingeln | Zeitpunkt |
-| Comelit Bridge verbunden | aus, wenn die Bridge nicht antwortet oder keine Verbindung zum Monitor hat |
-| Haustür öffnen | schaltbar, wirkt als Taster |
+| Klingel | geht bei jedem Läuten auf ein und nach 10 Sekunden wieder auf aus |
+| Letztes Klingeln | Zeitpunkt |
+| Bridge verbunden | aus, wenn die Bridge nicht antwortet oder keine Verbindung zum Monitor hat (erst nach drei Abfragen in Folge) |
+| Tür öffnen | schaltbar, wirkt als Taster |
 
-Einrichtung:
+Installation:
 
-1. In IP-Symcon ein PHP-Skript anlegen, den Inhalt der Datei einfügen.
-2. Oben im Skript bei Bedarf `TUER` (Name des Türöffners, siehe `doors` in `/status`) und `KATEGORIE` anpassen.
-3. Das Skript einmal manuell ausführen. Es legt Kategorie, Variablen und den Timer an.
+1. In IP-Symcon unter Kern-Instanzen das **Module Control** öffnen und diese Adresse hinzufügen: `https://github.com/roe1974/Symcon-Comelit`
+2. Eine Instanz **Comelit Türstation** anlegen.
+3. Im Formular der Instanz bei Bedarf anpassen: Adresse der Bridge (Standard `http://127.0.0.1:8099`), Name des Türöffners (leer = erster der Bridge), Abfrage-Intervall (Standard 2 s).
 
-Voraussetzung: IP-Symcon erreicht `127.0.0.1:8099`, läuft also auf demselben Rechner im Host-Netz. Das Skript schreibt nichts ins Meldungslog.
+Voraussetzung: IP-Symcon erreicht die Bridge unter der eingestellten Adresse. Im Standard läuft es dafür auf demselben Rechner im Host-Netz.
+
+Funktionen für eigene Skripte:
+
+```php
+Comelit_OpenDoor(12345);   // Tür öffnen, liefert true bei Erfolg
+Comelit_Poll(12345);       // sofort abfragen, liefert den Stand als Text
+```
+
+Das Modul schreibt nichts ins Meldungslog, Einzelheiten stehen in der Debug-Ausgabe der Instanz.
 
 ## Herkunft und Lizenz
 

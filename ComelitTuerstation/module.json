@@ -1,0 +1,12 @@
+{
+    "id": "{BF0BCE39-4CD2-4559-8467-70378C94B1CB}",
+    "name": "ComelitTuerstation",
+    "type": 3,
+    "vendor": "Comelit",
+    "aliases": ["Comelit Türstation", "Comelit 6741W"],
+    "url": "https://github.com/roe1974/Symcon-Comelit",
+    "parentRequirements": [],
+    "childRequirements": [],
+    "implemented": [],
+    "prefix": "Comelit"
+}

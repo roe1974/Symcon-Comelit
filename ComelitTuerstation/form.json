@@ -1,0 +1,25 @@
+{
+    "elements": [
+        { "type": "CheckBox", "name": "Active", "caption": "Aktiv" },
+        { "type": "ValidationTextBox", "name": "BridgeURL", "caption": "Adresse der Bridge" },
+        { "type": "ValidationTextBox", "name": "Door", "caption": "Name des Türöffners (leer = erster der Bridge)" },
+        {
+            "type": "ExpansionPanel",
+            "caption": "Weitere Einstellungen",
+            "items": [
+                { "type": "NumberSpinner", "name": "Interval", "caption": "Bridge abfragen alle", "suffix": "s", "minimum": 1 },
+                { "type": "NumberSpinner", "name": "RingDuration", "caption": "„Klingel“ bleibt nach dem Läuten ein für", "suffix": "s", "minimum": 2 }
+            ]
+        }
+    ],
+    "actions": [
+        { "type": "Button", "caption": "Jetzt abfragen", "onClick": "echo Comelit_Poll($id);" },
+        { "type": "Button", "caption": "Tür öffnen", "confirm": "Die Haustür wird jetzt wirklich geöffnet. Fortfahren?", "onClick": "echo Comelit_OpenDoor($id) ? 'Geöffnet' : 'Nicht angekommen – Details im Debug der Instanz';" }
+    ],
+    "status": [
+        { "code": 102, "icon": "active", "caption": "Aktiv" },
+        { "code": 104, "icon": "inactive", "caption": "Nicht aktiv" },
+        { "code": 201, "icon": "error", "caption": "Die Bridge antwortet nicht – Container und Adresse prüfen" },
+        { "code": 202, "icon": "error", "caption": "Die Bridge läuft, hat aber keine Verbindung zum Monitor" }
+    ]
+}
