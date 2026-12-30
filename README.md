@@ -2,7 +2,7 @@
 
 Comelit 6741W (Mini Wi-Fi Innenstelle, Simplebus 2) in IP-Symcon einbinden: Klingelsignal und Türöffner, lokal und ohne Cloud.
 
-> **Stand 30.12.2026: im Aufbau.** Der Container ist vorbereitet, aber noch nicht im Betrieb getestet. Der Symcon-Teil fehlt noch.
+> **Stand 30.12.2026:** Der Container läuft an einem 6741W (Firmware 2.1.0, Synology DSM 7). Getestet: Klingelsignal, Türöffner, Videostart beim Klingeln. Der Symcon-Teil fehlt noch.
 
 ## Wie es funktioniert
 
@@ -25,7 +25,7 @@ Türstation ── Hausbus ── Monitor 6741W ── WLAN ── Bridge (Docke
 - Passwort der Weboberfläche des Monitors (`http://<IP>:8080`) und dort die Funktion „Backup/Restore“
 - Docker mit Compose auf dem Rechner, auf dem auch IP-Symcon läuft (z. B. Synology)
 
-Geprüft an einem 6741W mit Firmware 2.1.0: beide Ports offen, Anmeldung und Backup funktionieren.
+Geprüft an einem 6741W mit Firmware 2.1.0.
 
 ## Sicherheit
 
@@ -53,7 +53,7 @@ Der Monitor kennt mehrere Benutzer (die Innenstelle selbst und jede gekoppelte A
 ./token-holen.sh 192.168.0.50
 ```
 
-Teilt sich die Bridge einen Benutzer mit einem Handy, können sich Bridge und App gegenseitig aus der Verbindung werfen. Besser ist ein eigener Benutzer für die Bridge.
+Teilt sich die Bridge einen Benutzer mit einem Handy, können sich Bridge und App gegenseitig aus der Verbindung werfen. Besser ist ein eigener Benutzer für die Bridge, zum Beispiel ein nicht mehr genutzter. Der Benutzer muss in der Weboberfläche unter `users.html` aktiv sein (Kästchen ganz links). „Reset activation“ verwirft den Token.
 
 ### 3. Starten
 
