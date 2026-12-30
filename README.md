@@ -91,7 +91,7 @@ curl -s http://127.0.0.1:8099/status
 | `GET /status`, `GET /events` | Verbindungsstatus und Klingel-Ereignisse |
 | `POST /door?name=<Name>` | Türöffner (ohne Namen: der erste) |
 | `POST /start`, `POST /stop` | Livebild der Türstation starten und beenden |
-| `rtsp://127.0.0.1:8557/intercom` | Videobild, z. B. als Quelle für go2rtc. Kein Dauerstream: Das Bild läuft beim Läuten oder nach `POST /start`. |
+| `rtsp://127.0.0.1:8557/intercom` | Videobild, z. B. als Quelle für go2rtc. Kein Dauerstream: Das Bild läuft nur nach `POST /start`. Soll die Bridge es auch bei jedem Läuten holen, in `data/options.json` `"auto_start_on_ring": true` setzen. Die Auflösung der Türstation ist niedrig. |
 
 ### IP-Symcon läuft auf einem anderen Rechner
 
