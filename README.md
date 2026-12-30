@@ -4,7 +4,7 @@ Comelit-Innenstelle 6741W (Mini Wi-Fi, Simplebus 2) in IP-Symcon: **Klingelsigna
 
 | | |
 |---|---|
-| Stand | Version 1.0, 30.12.2026 |
+| Stand | Version 1.1, 30.12.2026 |
 | Getestet mit | Comelit 6741W (Firmware 2.1.0), IP-Symcon 9.1 in Docker auf Synology DSM 7 |
 | Mindestversion IP-Symcon | 8.0 eingetragen, unter 9.1 nicht getestet |
 
@@ -135,6 +135,11 @@ Der Bau bricht mit Fehler ab, wenn die Anpassung für `127.0.0.1` nicht mehr auf
 | Letztes Klingeln | Zeitpunkt des letzten Läutens |
 | Bridge verbunden | aus, wenn die Bridge nicht antwortet oder keine Verbindung zum Monitor hat (erst nach drei Abfragen in Folge) |
 | Tür öffnen | schaltbar, wirkt als Taster: öffnet und springt wieder auf aus |
+| Schloss | ein = verriegelt, aus = entriegelt. Entriegeln öffnet die Tür, nach 5 Sekunden steht die Variable wieder auf verriegelt |
+
+### Apple Home, Alexa und andere
+
+Die Variable **Schloss** ist für Anbindungen gedacht, die ein Schloss mit Zustand erwarten. Mit dem Modul [Apple HomeKit](https://github.com/paresy/HomeKit) wird die Haustür so zu einem Schloss in der Home-App: In der HomeKit Bridge ein Gerät vom Typ „Schloss“ anlegen und als Variable „Schloss“ der Comelit-Instanz wählen.
 
 ### Funktionen für eigene Skripte
 
@@ -144,6 +149,11 @@ Comelit_Poll(12345);       // sofort abfragen, liefert den Stand als Text
 ```
 
 Das Modul schreibt nichts ins Meldungslog. Läuten, Türöffnen und Störungen stehen in der Debug-Ausgabe der Instanz.
+
+## Versionen
+
+- **1.1:** Variable „Schloss“ für Apple Home und andere Anbindungen
+- **1.0:** Erste Veröffentlichung
 
 ## Bekannte Einschränkungen
 

@@ -1,7 +1,7 @@
 <?php
 
 /*
- * Comelit Türstation 1.0 – Klingelsignal und Türöffner einer Comelit-Innenstelle (z. B. 6741W)
+ * Comelit Türstation 1.1 – Klingelsignal und Türöffner einer Comelit-Innenstelle (z. B. 6741W)
  *
  * Das Modul spricht nicht selbst mit dem Monitor, sondern mit der ICONA-Bridge, die als Docker-Container
  * daneben läuft (siehe Ordner docs/docker/ und README). Die Bridge kann nichts von sich aus melden, deshalb
@@ -13,6 +13,7 @@ class ComelitTuerstation extends IPSModule
 {
     private const AB_FEHLERN = 3;      // so viele Abfragen hintereinander ohne Verbindung, bevor „Bridge verbunden“ auf aus geht
     private const MAX_ALTER = 30;      // s: ein älteres Läuten wird nicht mehr als neu gewertet (z. B. nach einem Neustart)
+    private const ENTRIEGELT = 5;      // s: so lange zeigt „Schloss“ nach dem Öffnen „entriegelt“, dann wieder „verriegelt“
 
     public function Create()
     {
@@ -37,6 +38,9 @@ class ComelitTuerstation extends IPSModule
         $this->RegisterVariableBoolean('Connected', 'Bridge verbunden', '', 30);
         $this->RegisterVariableBoolean('OpenDoor', 'Tür öffnen', '~Switch', 40);
         $this->EnableAction('OpenDoor');
+        // Für HomeKit, Alexa & Co.: ein = verriegelt, aus = entriegelt. Entriegeln öffnet die Tür, danach verriegelt es sich selbst.
+        $this->RegisterVariableBoolean('Lock', 'Schloss', '~Lock', 50);
+        $this->EnableAction('Lock');
 
         $this->SetSummary($this->ReadPropertyString('BridgeURL'));
 
@@ -45,6 +49,8 @@ class ComelitTuerstation extends IPSModule
         }
 
         $this->SetBuffer('Fehler', '0');
+        $this->SetBuffer('Verriegeln', '0');
+        $this->SetzeWert('Lock', true);                              // Grundstellung: verriegelt
         if (!$this->ReadPropertyBoolean('Active') || trim($this->ReadPropertyString('BridgeURL')) === '') {
             $this->SetTimerInterval('PollTimer', 0);
             $this->SetStatus(IS_INACTIVE);
@@ -88,6 +94,11 @@ class ComelitTuerstation extends IPSModule
             $this->SetValue('Ring', false);
         }
 
+        // „Schloss“ nach dem Öffnen wieder auf verriegelt
+        if (!$this->GetValue('Lock') && time() >= (int) $this->GetBuffer('Verriegeln')) {
+            $this->SetValue('Lock', true);
+        }
+
         if ($s === null || empty($s['connected'])) {
             // kurze Aussetzer (die Bridge meldet sich regelmäßig neu am Monitor an) zählen nicht
             $n = min((int) $this->GetBuffer('Fehler') + 1, 1000000);
@@ -126,10 +137,17 @@ class ComelitTuerstation extends IPSModule
     {
         if ($Ident === 'OpenDoor' && $Value) {
             $this->OpenDoor();
+        } elseif ($Ident === 'Lock') {
+            if ($Value) {
+                $this->SetzeWert('Lock', true);                      // verriegeln: nur die Anzeige, die Haustür fällt selbst ins Schloss
+            } else {
+                $this->OpenDoor();                                   // entriegeln = Tür öffnen
+            }
         }
     }
 
-    // Tür öffnen. „Tür öffnen“ wirkt als Taster: kurz ein, dann wieder aus. Rückgabe: true, wenn die Bridge bestätigt hat.
+    // Tür öffnen. „Tür öffnen“ wirkt als Taster: kurz ein, dann wieder aus. „Schloss“ zeigt danach für einige Sekunden
+    // „entriegelt“. Rückgabe: true, wenn die Bridge bestätigt hat.
     public function OpenDoor()
     {
         if (!$this->ReadPropertyBoolean('Active')) {
@@ -140,6 +158,12 @@ class ComelitTuerstation extends IPSModule
         try {
             $r = $this->Anfrage('POST', '/door' . ($tuer === '' ? '' : '?name=' . rawurlencode($tuer)), 8000);
             $ok = is_array($r) && !empty($r['ok']);
+            if ($ok) {
+                $this->SetBuffer('Verriegeln', (string) (time() + self::ENTRIEGELT));
+                $this->SetValue('Lock', false);
+            } else {
+                $this->SetzeWert('Lock', true);
+            }
             $this->SendDebug('Tür öffnen', $ok ? 'bestätigt (' . ($r['door'] ?? '?') . ')' : 'fehlgeschlagen: ' . ($r['error'] ?? 'keine Antwort'), 0);
             return $ok;
         } finally {
