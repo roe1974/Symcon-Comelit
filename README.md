@@ -2,7 +2,7 @@
 
 Comelit 6741W (Mini Wi-Fi Innenstelle, Simplebus 2) in IP-Symcon einbinden: Klingelsignal und Türöffner, lokal und ohne Cloud.
 
-> **Stand 30.12.2026:** Der Container läuft an einem 6741W (Firmware 2.1.0, Synology DSM 7). Getestet: Klingelsignal, Türöffner, Videostart beim Klingeln. Das Symcon-Modul ist neu und bisher nur trocken getestet.
+> **Stand 30.12.2026:** Der Container läuft an einem 6741W (Firmware 2.1.0, Synology DSM 7). Getestet: Klingelsignal, Türöffner und Videostart beim Klingeln an der Bridge, Klingel und Türöffner über das Symcon-Modul (IP-Symcon 9.1).
 
 ## Wie es funktioniert
 
