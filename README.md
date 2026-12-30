@@ -33,11 +33,11 @@ Die Schnittstelle der Bridge hat **kein Passwort**, und `POST /door` öffnet die
 
 - Der Container läuft im Host-Netz, die Schnittstelle (8099) und RTSP (8557) lauschen aber nur auf `127.0.0.1`. Erreichbar sind sie damit nur für Programme auf demselben Rechner, etwa IP-Symcon im Host-Netz.
 - Der Stand der Bridge ist im Dockerfile fest eingetragen (`ARG COMMIT`). Neuer Code kommt nur durch ein bewusstes Update dazu.
-- Die echte Konfiguration `docker/data/options.json` enthält den Token und steht in der `.gitignore`.
+- Die echte Konfiguration `docs/docker/data/options.json` enthält den Token und steht in der `.gitignore`.
 
 ## Einrichtung
 
-Alle Befehle im Ordner `docker/` ausführen.
+Alle Befehle im Ordner `docs/docker/` ausführen. (Der Ordner liegt unter `docs/`, weil IP-Symcon im Hauptverzeichnis eines Modul-Repositorys nur Modulordner zulässt.)
 
 ### 1. Image bauen
 

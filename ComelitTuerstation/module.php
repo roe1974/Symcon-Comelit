@@ -4,7 +4,7 @@
  * Comelit Türstation 1.0 – Klingelsignal und Türöffner einer Comelit-Innenstelle (z. B. 6741W)
  *
  * Das Modul spricht nicht selbst mit dem Monitor, sondern mit der ICONA-Bridge, die als Docker-Container
- * daneben läuft (siehe Ordner docker/ und README). Die Bridge kann nichts von sich aus melden, deshalb
+ * daneben läuft (siehe Ordner docs/docker/ und README). Die Bridge kann nichts von sich aus melden, deshalb
  * fragt das Modul sie regelmäßig ab (GET /status) und öffnet die Tür mit POST /door.
  *
  * Schreibt nichts ins Symcon-Meldungslog, nur in die Debug-Ausgabe der Instanz.
