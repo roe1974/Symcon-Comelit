@@ -92,7 +92,9 @@ class ComelitTuerstation extends IPSModule
             // kurze Aussetzer (die Bridge meldet sich regelmäßig neu am Monitor an) zählen nicht
             $n = min((int) $this->GetBuffer('Fehler') + 1, 1000000);
             $this->SetBuffer('Fehler', (string) $n);
-            $this->SendDebug('Abfrage', ($s === null ? 'keine Antwort der Bridge' : 'Bridge ohne Verbindung zum Monitor') . ' (' . $n . ' in Folge)', 0);
+            if ($n === self::AB_FEHLERN) {                           // einmal je Störung, nicht bei jeder Abfrage
+                $this->SendDebug('Bridge', $s === null ? 'antwortet nicht' : 'hat keine Verbindung zum Monitor', 0);
+            }
             if ($n >= self::AB_FEHLERN) {
                 $this->SetzeWert('Connected', false);
                 $this->SetzeStatus($s === null ? 201 : 202);
@@ -106,8 +108,6 @@ class ComelitTuerstation extends IPSModule
         // Neues Läuten? Die Bridge führt in last_ring.ts den Zeitpunkt des letzten Läutens.
         $ts = $s['last_ring']['ts'] ?? null;
         $neu = is_numeric($ts) ? sprintf('%.3f', (float) $ts) : '';
-        $this->SendDebug('Abfrage', 'verbunden, letztes Läuten laut Bridge: ' . ($neu === '' ? 'keines' : $neu . ' (vor ' . (time() - (int) $ts) . ' s)')
-            . ', zuletzt gewertet: ' . ($this->GetBuffer('RingTs') === '' ? 'keines' : $this->GetBuffer('RingTs')), 0);
         if ($neu !== '' && $neu !== $this->GetBuffer('RingTs')) {
             $this->SetBuffer('RingTs', $neu);
             if (time() - (int) $ts <= self::MAX_ALTER) {
