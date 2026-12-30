@@ -2,7 +2,7 @@
 
 Comelit 6741W (Mini Wi-Fi Innenstelle, Simplebus 2) in IP-Symcon einbinden: Klingelsignal und Türöffner, lokal und ohne Cloud.
 
-> **Stand 30.12.2026:** Der Container läuft an einem 6741W (Firmware 2.1.0, Synology DSM 7). Getestet: Klingelsignal, Türöffner, Videostart beim Klingeln. Der Symcon-Teil fehlt noch.
+> **Stand 30.12.2026:** Der Container läuft an einem 6741W (Firmware 2.1.0, Synology DSM 7). Getestet: Klingelsignal, Türöffner, Videostart beim Klingeln. Das Symcon-Skript ist neu und bisher nur trocken getestet.
 
 ## Wie es funktioniert
 
@@ -73,7 +73,22 @@ Der Bau bricht mit Fehler ab, wenn die Anpassung für `127.0.0.1` nicht mehr auf
 
 ## IP-Symcon
 
-Folgt: Skripte für Klingel-Variable und Türöffner.
+Das Skript `symcon/Comelit_Tuerstation.php` fragt die Bridge alle 2 Sekunden ab und führt vier Variablen in der Kategorie „Stiegenhaus“:
+
+| Variable | Bedeutung |
+|---|---|
+| Haustür Klingel | geht bei jedem Läuten auf ein und nach 10 Sekunden wieder auf aus |
+| Haustür letztes Klingeln | Zeitpunkt |
+| Comelit Bridge verbunden | aus, wenn die Bridge nicht antwortet oder keine Verbindung zum Monitor hat |
+| Haustür öffnen | schaltbar, wirkt als Taster |
+
+Einrichtung:
+
+1. In IP-Symcon ein PHP-Skript anlegen, den Inhalt der Datei einfügen.
+2. Oben im Skript bei Bedarf `TUER` (Name des Türöffners, siehe `doors` in `/status`) und `KATEGORIE` anpassen.
+3. Das Skript einmal manuell ausführen. Es legt Kategorie, Variablen und den Timer an.
+
+Voraussetzung: IP-Symcon erreicht `127.0.0.1:8099`, läuft also auf demselben Rechner im Host-Netz. Das Skript schreibt nichts ins Meldungslog.
 
 ## Herkunft und Lizenz
 
