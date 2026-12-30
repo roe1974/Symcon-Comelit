@@ -1,0 +1,4 @@
+# Echte Konfiguration mit Token nie einchecken
+docker/data/options.json
+*.tar.gz
+.DS_Store

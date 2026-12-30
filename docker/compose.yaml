@@ -1,0 +1,13 @@
+# Comelit ICONA Bridge – eigenstaendiger Container (ohne Home Assistant)
+# Start:  docker compose up -d --build
+services:
+  comelit-bridge:
+    build: .
+    image: comelit-bridge:a324b67
+    container_name: comelit-bridge
+    # Host-Netz: der Monitor schickt Video per UDP direkt an die Bridge.
+    # Steuer-Schnittstelle (8099) und RTSP (8557) lauschen nur auf 127.0.0.1.
+    network_mode: host
+    restart: unless-stopped
+    volumes:
+      - ./data:/data:ro
