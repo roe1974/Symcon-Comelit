@@ -84,6 +84,8 @@ curl -s http://127.0.0.1:8099/status
 
 `"connected": true` heißt, die Bridge ist am Monitor angemeldet. Unter `"doors"` stehen die Namen der Türöffner.
 
+Die Vorlage setzt `"log_level": "warning"`. Mit `"info"` schreibt die Bridge jede Abfrage des Symcon-Moduls ins Container-Log, bei 2 Sekunden Abstand rund 43.000 Zeilen am Tag. Für die Fehlersuche vorübergehend auf `"info"` stellen und den Container neu starten.
+
 ### Schnittstelle der Bridge
 
 | Aufruf | Zweck |

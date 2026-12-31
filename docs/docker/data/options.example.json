@@ -7,7 +7,7 @@
   "rtsp_port": 8557,
   "api_port": 8099,
   "bind_host": "127.0.0.1",
-  "log_level": "info",
+  "log_level": "warning",
   "auto_start_on_ring": false,
   "enable_vip_listener": true,
   "model": "6741W"
