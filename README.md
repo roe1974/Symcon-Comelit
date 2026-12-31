@@ -67,7 +67,9 @@ Der Monitor kennt mehrere Benutzer: die Innenstelle selbst und jede gekoppelte A
 bash token-holen.sh <IP-des-Monitors>
 ```
 
-Das Skript meldet sich an der Weboberfläche an, legt ein Konfigurations-Backup an, zeigt die Benutzer mit Namen und schreibt den Token des gewählten Benutzers nach `data/options.json`. Der Token wird dabei nicht angezeigt.
+Das Skript meldet sich an der Weboberfläche an, legt ein Konfigurations-Backup an, zeigt die Benutzer mit Namen und schreibt den Token des gewählten Benutzers nach `data/options.json`. Der Token wird dabei nicht angezeigt. Die Datei wird nur für den Besitzer lesbar angelegt.
+
+**Anderer Datenordner (optional):** Standard ist der Ordner `data` neben `compose.yaml`. Soll `options.json` woanders liegen, `.env.example` nach `.env` kopieren und dort `COMELIT_DATA=/absoluter/pfad` eintragen. `compose.yaml` und `token-holen.sh` verwenden beide diese Einstellung. Die `.env` gehört nicht zum Repository und bleibt bei Updates unberührt. Die Vorlage `options.example.json` sucht das Skript zuerst im Datenordner, dann in `data`. `bash token-holen.sh --pfad` zeigt, welcher Ordner gilt.
 
 Welchen Benutzer nehmen:
 

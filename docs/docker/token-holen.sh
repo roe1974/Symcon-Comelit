@@ -1,15 +1,33 @@
 #!/bin/bash
 # Liest die Benutzer des Comelit-Monitors aus einem Konfigurations-Backup,
-# laesst einen auswaehlen und schreibt dessen Token nach data/options.json.
+# laesst einen auswaehlen und schreibt dessen Token nach options.json.
 # Der Token wird dabei nie angezeigt.
 #
+# Datenordner: Standard ist ./data neben diesem Skript. Ein anderer Ordner
+# wird in der Datei .env neben diesem Skript eingetragen (COMELIT_DATA=/pfad),
+# dieselbe Datei wertet auch compose.yaml aus.
+#
 # Aufruf:  ./token-holen.sh [IP-des-Monitors]
+#          ./token-holen.sh --pfad      zeigt nur den Datenordner
 set -euo pipefail
+
+DIR="$(cd "$(dirname "$0")" && pwd)"
+
+# Datenordner bestimmen: Umgebung, sonst .env, sonst ./data
+DATA="${COMELIT_DATA:-}"
+if [ -z "$DATA" ] && [ -f "${DIR}/.env" ]; then
+  DATA="$(grep -E '^[[:space:]]*COMELIT_DATA=' "${DIR}/.env" | tail -1 | cut -d= -f2- | tr -d '\r' \
+          | sed -E -e 's/^[[:space:]]+//' -e 's/[[:space:]]+$//' -e 's/^"(.*)"$/\1/' -e "s/^'(.*)'\$/\\1/" || true)"
+fi
+[ -n "$DATA" ] || DATA="./data"
+case "$DATA" in /*) ;; *) DATA="${DIR}/${DATA#./}" ;; esac
+DATA="${DATA%/}"
+
+if [ "${1:-}" = "--pfad" ]; then echo "$DATA"; exit 0; fi
 
 HOST="${1:-192.168.0.50}"
 BASE="http://${HOST}:8080"
-DIR="$(cd "$(dirname "$0")" && pwd)"
-OUT="${DIR}/data/options.json"
+OUT="${DATA}/options.json"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
@@ -50,9 +68,15 @@ read -r -p "Welchen Slot verwenden (z. B. 0.1)? " SLOT
 TOKEN="$(awk -F'\t' -v s="$SLOT" '$1==s {print $3}' "${TMP}/users.tsv")"
 [ -n "$TOKEN" ] || { echo "Slot nicht gefunden."; exit 1; }
 
-mkdir -p "${DIR}/data"
+# Vorlage: im Datenordner, sonst die aus dem Repository
+VORLAGE="${DATA}/options.example.json"
+[ -f "$VORLAGE" ] || VORLAGE="${DIR}/data/options.example.json"
+[ -f "$VORLAGE" ] || { echo "Vorlage options.example.json nicht gefunden (gesucht in ${DATA} und ${DIR}/data)."; exit 1; }
+
 umask 077
+mkdir -p "$DATA"
 sed -e "s/\"host\": \"[^\"]*\"/\"host\": \"${HOST}\"/" \
     -e "s/HIER-DEN-32-STELLIGEN-TOKEN-EINTRAGEN/${TOKEN}/" \
-    "${DIR}/data/options.example.json" > "$OUT"
+    "$VORLAGE" > "${OUT}.neu"
+mv "${OUT}.neu" "$OUT"
 echo "Geschrieben: ${OUT} (Slot ${SLOT})"

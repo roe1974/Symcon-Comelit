@@ -9,5 +9,7 @@ services:
     # Steuer-Schnittstelle (8099) und RTSP (8557) lauschen nur auf 127.0.0.1.
     network_mode: host
     restart: unless-stopped
+    # Datenordner mit options.json: Standard ./data. Ein anderer Ordner wird
+    # in der Datei .env neben dieser Datei eingetragen (COMELIT_DATA=/pfad).
     volumes:
-      - ./data:/data:ro
+      - ${COMELIT_DATA:-./data}:/data:ro
